@@ -76,8 +76,9 @@ router.post("/register", registerValidation, async (req, res) => {
         // Guardar el usuario en la base de datos
         await user.save();
 
-        // Construir URL de verificación
-        const verifyUrl = `http://localhost:${process.env.PORT || 3001}/api/auth/verify-email/${verificationToken}`;
+        // Construir URL de verificación usando la URL del backend (desarrollo o producción)
+        const backendUrl = process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3001}`;
+        const verifyUrl = `${backendUrl}/api/auth/verify-email/${verificationToken}`;
 
         // Enviar email de verificación
         try {
