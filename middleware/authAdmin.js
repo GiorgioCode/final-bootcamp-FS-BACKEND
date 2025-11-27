@@ -1,8 +1,12 @@
 import User from "../models/User.js";
 
-// Middleware para verificar si el usuario es administrador
-// Middleware para verificar si el usuario es administrador
-// Este middleware se debe ejecutar DESPUÉS de authenticateToken, ya que depende de req.user
+/**
+ * Middleware de Autorización de Administrador (authAdmin).
+ * 
+ * Verifica si el usuario autenticado tiene privilegios de administrador.
+ * IMPORTANTE: Este middleware debe ejecutarse DESPUÉS de `authenticateToken`,
+ * ya que depende de que `req.user` esté poblado.
+ */
 export const authAdmin = async (req, res, next) => {
     try {
         // Paso 1: Verificar si existe el usuario en la request

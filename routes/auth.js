@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 
 const router = express.Router();
 
-
+// Validaciones para el registro de usuario
 const registerValidation = [
     body("email")
         .isEmail()
@@ -25,7 +25,7 @@ const registerValidation = [
         .withMessage("El nombre debe tener al menos 2 caracteres"),
 ];
 
-
+// Validaciones para el inicio de sesión
 const loginValidation = [
     body("email")
         .isEmail()
@@ -34,8 +34,15 @@ const loginValidation = [
     body("password").notEmpty().withMessage("La contraseña es requerida"),
 ];
 
-
-// Ruta para registrar un nuevo usuario
+/**
+ * POST /api/auth/register
+ * 
+ * Registra un nuevo usuario en el sistema.
+ * 1. Valida los datos de entrada.
+ * 2. Verifica si el email ya existe.
+ * 3. Crea el usuario con estado no verificado.
+ * 4. Genera token de verificación y envía email.
+ */
 router.post("/register", registerValidation, async (req, res) => {
     try {
         // Validar los resultados de la validación

@@ -1,7 +1,18 @@
 // Importar mongoose
 import mongoose from "mongoose";
 
-// Definir el esquema de Orden
+/**
+ * Esquema de Orden (Order).
+ * 
+ * Representa una compra realizada por un usuario.
+ * Campos:
+ * - usuario: Referencia al usuario que realizó la orden.
+ * - productos: Array de sub-documentos con detalles de cada producto comprado.
+ * - total: Monto total de la orden.
+ * - estado: Estado actual del pedido (pendiente, pagado, etc.).
+ * - direccionEnvio: Datos de envío (opcional en esta versión).
+ * - metodoPago: Método utilizado (por defecto tarjeta).
+ */
 const orderSchema = new mongoose.Schema(
     {
         usuario: {
@@ -23,7 +34,7 @@ const orderSchema = new mongoose.Schema(
                 },
                 precio: {
                     type: Number,
-                    required: true,
+                    required: true, // Precio al momento de la compra (snapshot)
                 },
             },
         ],
@@ -48,7 +59,7 @@ const orderSchema = new mongoose.Schema(
         },
     },
     {
-        timestamps: true,
+        timestamps: true, // Crea automáticamente createdAt y updatedAt
     }
 );
 

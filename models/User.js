@@ -1,14 +1,25 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+/**
+ * Esquema de Usuario (User).
+ * 
+ * Representa a un usuario registrado en la plataforma.
+ * Incluye funcionalidades de seguridad como hasheo de contraseñas.
+ * Campos principales:
+ * - email: Identificador único.
+ * - password: Contraseña encriptada.
+ * - isAdmin: Rol de administrador.
+ * - isEmailVerified: Estado de verificación de correo.
+ */
 const userSchema = new mongoose.Schema(
     {
         email: {
             type: String,
             required: [true, "El email es requerido"],
-            unique: true, // El email debe ser único
-            lowercase: true, // Guardar en minúsculas
-            trim: true, // Eliminar espacios al inicio y final
+            unique: true, // El email debe ser único en la BD
+            lowercase: true, // Normalizar a minúsculas
+            trim: true, // Eliminar espacios
             match: [
                 /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
                 "Por favor ingrese un email válido",
@@ -17,33 +28,34 @@ const userSchema = new mongoose.Schema(
         password: {
             type: String,
             required: [true, "La contraseña es requerida"],
-            minlength: [6, "La contraseña debe tener al menos 6 caracteres"], // Longitud mínima de 6 caracteres
-            select: false, // No seleccionar la contraseña por defecto en las consultas
+            minlength: [6, "La contraseña debe tener al menos 6 caracteres"],
+            select: false, // Por seguridad, no devolver la contraseña en consultas por defecto
         },
         nombre: {
             type: String,
-            required: [true, "El nombre es requerido"], // Campo obligatorio
-            trim: true, // Eliminar espacios al inicio y final
+            required: [true, "El nombre es requerido"],
+            trim: true,
         },
         apellido: {
             type: String,
-            trim: true, // Eliminar espacios al inicio y final
+            trim: true,
         },
         isAdmin: {
             type: Boolean,
-            default: false, // Por defecto no es administrador
+            default: false, // Por defecto es usuario normal
         },
         isEmailVerified: {
             type: Boolean,
-            default: false, // Por defecto el email no está verificado
+            default: false, // Requiere verificación por email
         },
-        emailVerificationToken: String, // Token para verificación de email
-        emailVerificationExpires: Date, // Fecha de expiración del token de verificación
-        resetPasswordToken: String, // Token para recuperación de contraseña
-        resetPasswordExpires: Date, // Fecha de expiración del token
+        // Campos para gestión de tokens (verificación y recuperación)
+        emailVerificationToken: String,
+        emailVerificationExpires: Date,
+        resetPasswordToken: String,
+        resetPasswordExpires: Date,
     },
     {
-        timestamps: true, // Agregar campos createdAt y updatedAt automáticamente
+        timestamps: true, // createdAt y updatedAt
     }
 );
 

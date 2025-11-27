@@ -3,6 +3,13 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+/**
+ * Servicio de Email (EmailService).
+ * 
+ * Se encarga de enviar correos electrónicos transaccionales utilizando Nodemailer.
+ * Configura el transporte SMTP y define funciones para diferentes tipos de emails.
+ */
+
 // Configurar el transportador de email usando variables de entorno
 const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp.gmail.com",

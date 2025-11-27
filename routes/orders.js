@@ -7,7 +7,7 @@ import { sendOrderConfirmationEmail } from "../services/emailService.js";
 
 const router = express.Router();
 
-
+// Validaciones para crear una orden
 const orderValidation = [
     body("productos")
         .isArray({ min: 1 })
@@ -39,11 +39,16 @@ const orderValidation = [
         .withMessage("El total debe ser un número mayor o igual a 0"),
 ];
 
-// GET /api/orders/all - Get all orders from all users (Admin only)
-// MOVED BEFORE /:id TO AVOID CONFLICT
+/**
+ * GET /api/orders/admin/all
+ * 
+ * Obtiene todas las órdenes de todos los usuarios.
+ * Ruta protegida: Solo administradores.
+ */
 router.get("/admin/all", authenticateToken, authAdmin, async (req, res) => {
     try {
-        // Find all orders, sort by creation date, and populate user details
+        // Buscar todas las órdenes, ordenadas por fecha reciente
+        // Popular los datos del usuario asociado
         const orders = await Order.find()
             .sort({ createdAt: -1 })
             .populate("usuario", "email nombre apellido");

@@ -6,7 +6,7 @@ import { authAdmin } from "../middleware/authAdmin.js";
 
 const router = express.Router();
 
-
+// Validaciones para productos
 const productValidation = [
     body("nombre").trim().notEmpty().withMessage("El nombre es requerido"),
     body("descripcion")
@@ -19,7 +19,12 @@ const productValidation = [
     body("imagen").trim().notEmpty().withMessage("La imagen es requerida"),
 ];
 
-
+/**
+ * GET /api/products
+ * 
+ * Obtiene todos los productos disponibles.
+ * Acceso público.
+ */
 router.get("/", async (req, res) => {
     try {
         // Buscar todos los productos en la base de datos, ordenados por fecha de creación descendente

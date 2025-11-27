@@ -9,7 +9,14 @@ const client = new MercadoPagoConfig({
     accessToken: process.env.MP_ACCESS_TOKEN,
 });
 
-// Ruta para crear una preferencia de pago
+/**
+ * POST /api/payment/create-preference
+ * 
+ * Crea una preferencia de pago en MercadoPago.
+ * 1. Recibe los items del carrito.
+ * 2. Configura la preferencia con items, moneda y URLs de retorno.
+ * 3. Devuelve el ID de preferencia para iniciar el checkout en el frontend.
+ */
 router.post("/create-preference", authenticateToken, async (req, res) => {
     try {
         const { items } = req.body;

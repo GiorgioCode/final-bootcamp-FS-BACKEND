@@ -5,7 +5,11 @@ import User from "../models/User.js";
 dotenv.config({ path: "./.env" });
 
 /**
- * Script de diagnóstico para verificar el estado de los usuarios
+ * Script de Diagnóstico de Usuarios (checkUsers).
+ * 
+ * Este script se conecta a la base de datos y muestra un resumen del estado
+ * de los usuarios registrados, específicamente su estado de verificación de email.
+ * Útil para debugging y monitoreo.
  */
 const checkUsers = async () => {
     try {

@@ -1,6 +1,12 @@
 // Importar mongoose para la conexión a MongoDB
-// Importar mongoose para la conexión a MongoDB
 import mongoose from "mongoose";
+
+/**
+ * Configuración de la Base de Datos.
+ * 
+ * Establece la conexión con MongoDB utilizando Mongoose.
+ * Lee la URI de conexión desde las variables de entorno.
+ */
 
 // Función asíncrona para conectar a la base de datos
 const connectDB = async () => {

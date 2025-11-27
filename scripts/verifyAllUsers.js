@@ -6,8 +6,11 @@ import User from "../models/User.js";
 dotenv.config({ path: "./.env" });
 
 /**
- * Script de migración mejorado para verificar todos los usuarios existentes
- * Maneja casos donde el campo isEmailVerified no existe o es undefined
+ * Script de Migración de Usuarios (verifyAllUsers).
+ * 
+ * Actualiza todos los usuarios existentes en la base de datos para marcarlos
+ * como verificados (`isEmailVerified: true`).
+ * Útil para migrar usuarios antiguos antes de implementar la verificación de email.
  */
 const verifyAllUsers = async () => {
     try {

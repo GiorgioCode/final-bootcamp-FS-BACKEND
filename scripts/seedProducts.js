@@ -4,6 +4,9 @@ import Product from "../models/Product.js";
 
 dotenv.config();
 
+/**
+ * Datos iniciales de productos para poblar la base de datos.
+ */
 const products = [
     {
         id: 1,
@@ -71,6 +74,12 @@ const products = [
     },
 ];
 
+/**
+ * Script de Poblado de Base de Datos (seedProducts).
+ * 
+ * Elimina todos los productos existentes e inserta la lista predefinida.
+ * Útil para reiniciar el estado de la aplicación en desarrollo.
+ */
 const seedProducts = async () => {
     try {
         await mongoose.connect(process.env.MONGODB_URI);

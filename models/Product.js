@@ -1,7 +1,17 @@
 // Importar mongoose
 import mongoose from "mongoose";
 
-// Definir el esquema de Producto
+/**
+ * Esquema de Producto (Product).
+ * 
+ * Representa un artículo disponible para la venta en la tienda.
+ * Campos:
+ * - nombre: Nombre del producto.
+ * - descripcion: Detalle del producto.
+ * - precio: Costo unitario.
+ * - imagen: URL de la imagen representativa.
+ * - stock: Cantidad disponible en inventario.
+ */
 const productSchema = new mongoose.Schema(
     {
         nombre: {
@@ -28,7 +38,7 @@ const productSchema = new mongoose.Schema(
         },
     },
     {
-        timestamps: true, // Timestamps automáticos
+        timestamps: true, // Timestamps automáticos (createdAt, updatedAt)
     }
 );
 

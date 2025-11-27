@@ -5,8 +5,11 @@ import dotenv from "dotenv";
 dotenv.config({ path: "./.env" });
 
 /**
- * Script especial para verificar usuarios antiguos que no cumplen validaciones actuales
- * Usa updateOne directo de MongoDB para evitar validaciones de Mongoose
+ * Script de Verificación de Usuarios Legacy (verifyLegacyUsers).
+ * 
+ * Script especial para verificar usuarios antiguos que no cumplen con las validaciones
+ * actuales del esquema de Mongoose.
+ * Utiliza `updateOne` directo de MongoDB para evitar errores de validación.
  */
 const verifyLegacyUsers = async () => {
     try {

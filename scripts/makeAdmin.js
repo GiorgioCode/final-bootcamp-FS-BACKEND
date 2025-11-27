@@ -4,6 +4,13 @@ import User from "../models/User.js";
 
 dotenv.config({ path: "./.env" });
 
+/**
+ * Script para Promover Usuario a Administrador (makeAdmin).
+ * 
+ * Permite otorgar privilegios de administrador a un usuario existente
+ * mediante la línea de comandos.
+ * Uso: node scripts/makeAdmin.js <email_del_usuario>
+ */
 const makeAdmin = async () => {
     try {
         // Obtener email del argumento de línea de comandos

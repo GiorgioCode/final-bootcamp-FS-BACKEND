@@ -9,10 +9,15 @@ import { authAdmin } from "../middleware/authAdmin.js";
 // Crear el router
 const router = express.Router();
 
-// Ruta para obtener todos los usuarios (Solo Admin)
+/**
+ * GET /api/users
+ * 
+ * Obtiene la lista de todos los usuarios registrados.
+ * Ruta protegida: Solo administradores.
+ */
 router.get("/", authenticateToken, authAdmin, async (req, res) => {
     try {
-        // Buscar todos los usuarios y excluir contraseñas
+        // Buscar todos los usuarios y excluir contraseñas por seguridad
         const users = await User.find().select("-password");
         res.json({
             success: true,
