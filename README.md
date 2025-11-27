@@ -1,92 +1,108 @@
-# Backend - GameHub E-commerce
+# GameHub - Backend Technical Documentation
 
-Backend desarrollado con Express.js, MongoDB y autenticación JWT.
+Este documento detalla la arquitectura interna, modelos de datos y flujos de seguridad de la API RESTful de GameHub.
 
-# Pendientes
+## 🏗️ Arquitectura del Sistema
 
--   [x] Eliminar JSON Server
--   [x] Crear servidor real usando Express
--   [x] Crear esquemas de validacion de datos para Mongoose
--   [x] Incorporar conexion a MongoDB usando Mongoose
--   [x] Crear rutas y logica para gestion de usuarios, de carrito y de productos
--   [x] Añadir autenticacion con JWT y hashing de contraseñas con Bcrypt
--   [x] Gestion de variables de entorno con dotenv
--   [x] Agregar validaciones con express-validator
--   [x] Crear script para poblar base de datos con info inicial
+El backend sigue una arquitectura **MVC (Model-View-Controller)** adaptada a Express.js:
+-   **Routes (`/routes`):** Definen los endpoints y delegan la lógica.
+-   **Controllers (Inline/Services):** Lógica de negocio (actualmente implementada dentro de las rutas y servicios auxiliares).
+-   **Models (`/models`):** Esquemas de datos Mongoose.
+-   **Middleware:** Funciones interceptoras para validación y seguridad.
 
-## Características
+### Stack Tecnológico
+-   **Runtime:** Node.js
+-   **Framework:** Express.js
+-   **Database:** MongoDB Atlas (Mongoose ODM)
+-   **Auth:** JWT + Bcrypt
+-   **Validation:** Express Validator
 
--   ✅ Autenticación JWT con expiración de 1 hora
--   ✅ Contraseñas hasheadas con bcrypt
--   ✅ Gestión de usuarios (registro y login)
--   ✅ Productos almacenados en MongoDB
--   ✅ Órdenes vinculadas a usuarios
--   ✅ Variables de entorno con dotenv
--   ✅ Validación de datos con express-validator
--   ✅ CORS configurado
+## 🗄️ Modelado de Datos (MongoDB Schemas)
 
-## Instalación
+### 1. User Schema (`models/User.js`)
+-   **Campos:** `nombre`, `apellido`, `email` (unique), `password` (hashed), `isAdmin` (boolean), `isVerified` (boolean).
+-   **Hooks:** `pre('save')` para hashear la contraseña automáticamente con bcrypt si ha sido modificada.
+-   **Métodos:** `matchPassword` para comparar contraseñas en el login.
 
-```bash
-cd backend
-npm install
+### 2. Product Schema (`models/Product.js`)
+-   **Campos:** `nombre`, `descripcion`, `precio` (Number), `categoria`, `imagen` (URL), `stock`.
+-   **Timestamps:** `createdAt`, `updatedAt` automáticos.
+
+### 3. Order Schema (`models/Order.js`)
+-   **Relaciones:** `user` (ObjectId ref: 'User').
+-   **Estructura:** Array de `items` (con copias de precio/nombre para historial inmutable), `total`, `status` (pending, completed, cancelled), `paymentId` (MercadoPago ID).
+
+## 🔐 Seguridad y Autenticación
+
+### Middleware de Autenticación (`middleware/auth.js`)
+El middleware `verifyToken` protege las rutas privadas:
+1.  Extrae el token del header `Authorization: Bearer <token>`.
+2.  Verifica la firma usando `jwt.verify(token, process.env.JWT_SECRET)`.
+3.  Decodifica el payload (ID de usuario).
+4.  Busca el usuario en DB (sin password) y lo adjunta a `req.user`.
+5.  Si falla algo, retorna `401 Unauthorized`.
+
+### Middleware de Admin (`middleware/admin.js`)
+Verifica `req.user.isAdmin === true`. Se ejecuta *después* de `verifyToken`.
+
+### Sanitización
+Todas las entradas de usuario pasan por `express-validator` en las rutas para prevenir inyección NoSQL y asegurar tipos de datos correctos.
+
+## 💳 Integración de Pagos (MercadoPago)
+
+### Flujo de Creación (`routes/paymentRoutes.js`)
+1.  Recibe array de items del frontend.
+2.  Construye el objeto `preference` de MP:
+    -   `items`: Mapeo de productos.
+    -   `back_urls`: URLs dinámicas basadas en `process.env.CLIENT_URL` (/success, /failure).
+    -   `auto_return`: "approved".
+3.  Retorna el `init_point` al frontend.
+
+### Webhooks (Opcional/Futuro)
+Actualmente el sistema confía en el redirect (`back_urls`), pero está preparado para recibir notificaciones IPN para confirmar pagos asincrónicos.
+
+## 📧 Sistema de Emails (`services/emailService.js`)
+
+Utiliza **Nodemailer** con transporte SMTP (Gmail).
+-   **Templates:** HTML strings inyectados con variables dinámicas.
+-   **Casos de Uso:**
+    -   `sendWelcomeEmail`: Al registrarse.
+    -   `sendPasswordResetEmail`: Con token temporal.
+    -   `sendVerificationEmail`: Para validar cuenta.
+
+## ⚙️ Configuración y Despliegue
+
+### Variables de Entorno Críticas (`.env`)
+-   `JWT_SECRET`: Llave para firmar tokens.
+-   `CORS_ORIGIN`: Dominios permitidos (Frontend URL).
+-   `MONGODB_URI`: Connection string de Atlas.
+
+### Scripts
+-   `npm run seed`: Ejecuta `scripts/seed.js` para limpiar la DB y cargar productos/usuarios iniciales (admin/admin).
+-   `npm start`: Ejecuta `node server.js` (Producción).
+-   `npm run dev`: Ejecuta `nodemon server.js` (Desarrollo).
+
+## 🌳 Árbol del Proyecto
+
 ```
-
-## Configuración
-
-1. Crear archivo `.env` en la raíz del backend con:
-
-```env
-MONGODB_URI=mongodb+srv://xxxxxxx:xxxxxxx@prueba.8ulixbw.mongodb.net/?appName=xxxxx
-JWT_SECRET=tu_secreto_jwt_super_seguro_cambiar_en_produccion_2025
-JWT_EXPIRES_IN=1h
-PORT=3001
-NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
+/
+├── server.js               # Punto de entrada de la aplicación Express
+├── .env.example            # Plantilla de variables de entorno
+├── routes/
+│   ├── auth.js             # Rutas de autenticación (Login, Register, Verify)
+│   ├── products.js         # CRUD de productos
+│   ├── orders.js           # Gestión de órdenes
+│   ├── users.js            # Gestión de usuarios (Admin)
+│   └── paymentRoutes.js    # Integración con MercadoPago
+├── models/
+│   ├── User.js             # Esquema Mongoose de Usuario
+│   ├── Product.js          # Esquema Mongoose de Producto
+│   └── Order.js            # Esquema Mongoose de Orden
+├── middleware/
+│   ├── auth.js             # Middleware de verificación JWT
+│   └── admin.js            # Middleware de verificación de rol Admin
+├── services/
+│   └── emailService.js     # Servicio de envío de emails (Nodemailer)
+└── scripts/
+    └── seed.js             # Script para poblar la base de datos
 ```
-
-## Ejecutar
-
-```bash
-# Desarrollo
-npm run dev
-
-# Producción
-npm start
-```
-
-## Poblar Base de Datos
-
-Para cargar productos iniciales:
-
-```bash
-npm run seed
-```
-
-## Endpoints
-
-### Autenticación
-
--   `POST /api/auth/register` - Registrar usuario
--   `POST /api/auth/login` - Iniciar sesión
--   `GET /api/auth/me` - Obtener usuario actual (requiere token)
-
-### Productos
-
--   `GET /api/products` - Obtener todos los productos (público)
--   `GET /api/products/:id` - Obtener producto por ID (público)
--   `POST /api/products` - Crear producto (requiere autenticación)
-
-### Órdenes
-
--   `POST /api/orders` - Crear orden (requiere autenticación)
--   `GET /api/orders` - Obtener órdenes del usuario (requiere autenticación)
--   `GET /api/orders/:id` - Obtener orden específica (requiere autenticación)
-
-## Seguridad
-
--   Contraseñas hasheadas con bcrypt (salt rounds: 10)
--   Tokens JWT con expiración de 1 hora
--   Middleware de autenticación en rutas protegidas
--   Validación de datos en todas las rutas
--   CORS configurado para el frontend (local)
